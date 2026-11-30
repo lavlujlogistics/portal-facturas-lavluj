@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Facturas — Lavluj Logistics</title>
+<link rel="icon" href="/lavluj-logo.jpg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- ======== Pantalla de acceso (logo oficial visible) ======== -->
+<section id="vista-acceso">
+  <div class="marca-banda">
+    <img class="logo-banda" src="/lavluj-logo.jpg" alt="Lavluj Logistics">
+    <p class="marca-contacto">Portal interno de facturación</p>
+  </div>
+  <div class="acceso-card">
+    <h1>Portal de Facturas</h1>
+    <p class="sub">LAVLUJ LOGISTICS — SINCE 2013</p>
+    <p class="desc">Facturación CFDI de LAVLUJ LOGISTICS (RFC LLO120621HK6). Cada usuario entra con su cuenta y toda factura queda registrada a nombre de quien la crea, la timbra o la cancela.</p>
+    <ol class="pasos">
+      <li><b>1</b>Captura la factura</li>
+      <li><b>2</b>Tímbrala con Facter</li>
+      <li><b>3</b>Historial por usuario</li>
+    </ol>
+
+    <form id="form-login" class="form">
+      <h2>Iniciar sesión</h2>
+      <label>Correo <span class="req" aria-hidden="true">*</span> <input type="email" name="email" required autocomplete="email"></label>
+      <label>Contraseña <span class="req" aria-hidden="true">*</span> <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn primario" type="submit">Entrar</button>
+      <p class="error" hidden></p>
+    </form>
+
+    <form id="form-registro-inicial" class="form" hidden>
+      <h2>Crear la cuenta de administrador</h2>
+      <p class="desc">Es la primera cuenta del portal y queda como administradora. Después el registro se cierra y solo el administrador crea las demás cuentas.</p>
+      <label>Nombre <span class="req" aria-hidden="true">*</span> <input name="nombre" required maxlength="120"></label>
+      <label>Correo <span class="req" aria-hidden="true">*</span> <input type="email" name="email" required></label>
+      <label>Contraseña (mín. 6) <span class="req" aria-hidden="true">*</span> <input type="password" name="password" required minlength="6"></label>
+      <p class="ayuda"><span class="req">*</span> Campo obligatorio</p>
+      <button class="btn primario" type="submit">Crear cuenta de administrador</button>
+      <p class="error" hidden></p>
+    </form>
+  </div>
+</section>
+
+<!-- ======== Portal ======== -->
+<section id="vista-portal" hidden>
+  <header class="encabezado">
+    <img class="logo-encabezado" src="/lavluj-logo.jpg" alt="Lavluj Logistics">
+    <div class="encabezado-titulos">
+      <strong>Portal de Facturas</strong>
+      <span>LAVLUJ LOGISTICS</span>
+    </div>
+    <div class="encabezado-usuario">
+      <span id="usuario-nombre"></span>
+      <span id="usuario-rol" class="badge"></span>
+      <button id="btn-salir" class="btn chico">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs-main">
+      <button class="tab-main activa" data-vista="v-facturas">Facturas</button>
+      <button class="tab-main" data-vista="v-nueva">Nueva factura</button>
+      <button class="tab-main" data-vista="v-clientes">Clientes</button>
+      <button class="tab-main solo-admin" data-vista="v-usuarios" hidden>Usuarios</button>
+      <button class="tab-main solo-admin" data-vista="v-bitacora" hidden>Bitácora</button>
+      <button class="tab-main" data-vista="v-config">Configuración</button>
+    </nav>
+
+    <!-- Facturas -->
+    <div id="v-facturas" class="vista-main">
+      <label class="filtro">Filtrar por estatus
+        <select id="filtro-estatus">
+          <option value="">Todas</option>
+          <option value="borrador">Borrador</option>
+          <option value="timbrada">Timbrada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </label>
+      <div class="tabla-wrap"><table id="tabla-facturas"></table></div>
+      <p class="vacio" id="sin-facturas" hidden>Sin facturas todavía.</p>
+      <div id="detalle-factura" hidden></div>
+    </div>
+
+    <!-- Nueva / editar factura -->
+    <div id="v-nueva" class="vista-main" hidden>
+      <form id="form-factura" class="form ancho">
+        <h2 id="titulo-form-factura">Nueva factura de ingreso</h2>
+        <input type="hidden" name="id">
+        <div class="fila">
+          <label>Cliente <span class="req" aria-hidden="true">*</span> <select name="clienteId" id="select-cliente" required></select></label>
+          <label>Fecha <span class="req" aria-hidden="true">*</span> <input type="date" name="fecha" required></label>
+        </div>
+        <div class="fila">
+          <label>Forma de pago
+            <select name="formaPago">
+              <option value="01">01 — Efectivo</option>
+              <option value="02">02 — Cheque nominativo</option>
+              <option value="03" selected>03 — Transferencia electrónica</option>
+              <option value="04">04 — Tarjeta de crédito</option>
+              <option value="28">28 — Tarjeta de débito</option>
+              <option value="99">99 — Por definir</option>
+            </select>
+          </label>
+          <label>Método de pago
+            <select name="metodoPago"><option value="PUE">PUE — Pago en una exhibición</option><option value="PPD">PPD — Pago en parcialidades o diferido</option></select>
+          </label>
+          <label>Uso CFDI
+            <select name="usoCfdi">
+              <option value="G03">G03 — Gastos en general</option>
+              <option value="G01">G01 — Adquisición de mercancías</option>
+              <option value="S01">S01 — Sin efectos fiscales</option>
+              <option value="CP01">CP01 — Pagos</option>
+            </select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>Conceptos <span class="req" aria-hidden="true">*</span></legend>
+          <div id="conceptos-lista"></div>
+          <button type="button" class="btn chico" id="btn-agregar-concepto">+ Agregar concepto</button>
+        </fieldset>
+        <dl class="datos" id="totales-vivos"></dl>
+        <p class="ayuda">Totales: IVA trasladado 16%, retención IVA 4%, retención ISR 1.25%. Moneda: MXN. Serie A con folio consecutivo automático.</p>
+        <p class="ayuda"><span class="req">*</span> Campo obligatorio</p>
+        <button class="btn primario" type="submit" id="btn-guardar-factura">Guardar factura (borrador)</button>
+        <button class="btn" type="button" id="btn-limpiar-factura">Limpiar / nueva</button>
+        <p class="error" hidden></p>
+        <p class="exito" hidden></p>
+      </form>
+    </div>
+
+    <!-- Clientes -->
+    <div id="v-clientes" class="vista-main" hidden>
+      <form id="form-cliente" class="form ancho">
+        <h3>Agregar cliente</h3>
+        <input type="hidden" name="id">
+        <label>Razón social <span class="req" aria-hidden="true">*</span> <input name="razonSocial" required maxlength="200"></label>
+        <div class="fila">
+          <label>RFC <span class="req" aria-hidden="true">*</span> <input name="rfc" required minlength="12" maxlength="13" style="text-transform:uppercase"></label>
+          <label>Régimen fiscal <input name="regimenFiscal" maxlength="3" placeholder="601, 612…"></label>
+          <label>Código postal fiscal <input name="codigoPostal" maxlength="5" inputmode="numeric"></label>
+        </div>
+        <label>Correo <input type="email" name="email" maxlength="160"></label>
+        <button class="btn primario" type="submit">Guardar cliente</button>
+        <p class="error" hidden></p>
+      </form>
+      <div class="tabla-wrap" style="margin-top:14px"><table id="tabla-clientes"></table></div>
+      <p class="vacio" id="sin-clientes" hidden>Sin clientes en el catálogo.</p>
+    </div>
+
+    <!-- Usuarios (solo admin) -->
+    <div id="v-usuarios" class="vista-main" hidden>
+      <form id="form-usuario" class="form ancho">
+        <h3>Crear usuario</h3>
+        <label>Nombre <span class="req" aria-hidden="true">*</span> <input name="nombre" required maxlength="120"></label>
+        <div class="fila">
+          <label>Correo <span class="req" aria-hidden="true">*</span> <input type="email" name="email" required></label>
+          <label>Contraseña (mín. 6) <span class="req" aria-hidden="true">*</span> <input type="password" name="password" required minlength="6"></label>
+          <label>Rol
+            <select name="rol"><option value="facturista">Facturista</option><option value="admin">Administrador</option></select>
+          </label>
+        </div>
+        <button class="btn primario" type="submit">Crear usuario</button>
+        <p class="error" hidden></p>
+        <p class="exito" hidden></p>
+      </form>
+      <div class="tabla-wrap" style="margin-top:14px"><table id="tabla-usuarios"></table></div>
+    </div>
+
+    <!-- Bitácora (solo admin) -->
+    <div id="v-bitacora" class="vista-main" hidden>
+      <p class="ayuda">Registro de actividad: quién hizo qué y cuándo (últimas 500 acciones).</p>
+      <div class="tabla-wrap"><table id="tabla-bitacora"></table></div>
+      <p class="vacio" id="sin-bitacora" hidden>Sin actividad registrada.</p>
+    </div>
+
+    <!-- Configuración -->
+    <div id="v-config" class="vista-main" hidden>
+      <h3>Emisor</h3>
+      <dl class="datos" id="config-emisor"></dl>
+      <h3>Timbrado (Facter)</h3>
+      <dl class="datos" id="config-facter"></dl>
+      <p class="ayuda">La llave de la API de Facter vive en el servidor (variable de entorno), nunca en esta página. Sin llave o sin saldo, el botón «Timbrar» lo explica y la factura queda en borrador.</p>
+    </div>
+  </main>
+</section>
+
+<script src="/app.js"></script>
+</body>
+</html>
