@@ -1,0 +1,18 @@
+# Despliegue en Render (https://render.com) — Web Service + disco persistente.
+services:
+  - type: web
+    name: portal-facturas-lavluj
+    env: docker
+    plan: starter        # ~US$7/mes (instancia siempre encendida)
+    healthCheckPath: /
+    disk:
+      name: facturas-data
+      mountPath: /app/data
+      sizeGB: 1          # ~US$0.25/GB/mes
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Llave de la API de timbrado de Facter. Se captura en el panel de Render
+      # (sync: false = Render la pide al crear el servicio y no vive en el repo).
+      - key: FACTER_API_KEY
+        sync: false
